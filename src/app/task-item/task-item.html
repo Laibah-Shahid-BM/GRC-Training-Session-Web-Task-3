@@ -1,0 +1,53 @@
+@if (editing()) {
+  <form class="edit-task" (ngSubmit)="saveEdit()">
+    <input
+      type="text"
+      name="editTitle"
+      placeholder="Title"
+      [(ngModel)]="editForm.title"
+      required
+    />
+    <textarea
+      name="editDescription"
+      placeholder="Description (optional)"
+      [(ngModel)]="editForm.description"
+    ></textarea>
+    <div class="form-row">
+      <select name="editPriority" [(ngModel)]="editForm.priority">
+        @for (p of priorities; track p) {
+          <option [value]="p">{{ p }}</option>
+        }
+      </select>
+      <button type="submit">Save</button>
+      <button type="button" (click)="cancelEdit()">Cancel</button>
+    </div>
+  </form>
+} @else {
+  <div class="task-row">
+    <label>
+      <input
+        type="checkbox"
+        [checked]="task.completed"
+        (change)="onToggle()"
+      />
+      <span class="title">{{ task.title }}</span>
+    </label>
+    <span class="priority" [class]="'priority-' + task.priority.toLowerCase()">
+      {{ task.priority }}
+    </span>
+  </div>
+
+  @if (task.description) {
+    <p class="description">{{ task.description }}</p>
+  }
+
+  <div class="meta">
+    <span>Created {{ task.createdAt | date: 'medium' }}</span>
+  </div>
+
+  <div class="actions">
+    <button type="button" (click)="onView()">View</button>
+    <button type="button" (click)="startEdit()">Edit</button>
+    <button type="button" class="delete" (click)="onDelete()">Delete</button>
+  </div>
+}

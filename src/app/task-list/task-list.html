@@ -1,0 +1,77 @@
+<section class="task-list">
+  <h1>Tasks</h1>
+
+  <form class="new-task" (ngSubmit)="addTask()">
+    <input
+      type="text"
+      name="newTitle"
+      placeholder="Title"
+      [(ngModel)]="newTask.title"
+      required
+    />
+    <textarea
+      name="newDescription"
+      placeholder="Description (optional)"
+      [(ngModel)]="newTask.description"
+    ></textarea>
+    <div class="form-row">
+      <select name="newPriority" [(ngModel)]="newTask.priority">
+        @for (p of priorities; track p) {
+          <option [value]="p">{{ p }}</option>
+        }
+      </select>
+      <button type="submit">Add</button>
+    </div>
+  </form>
+
+  @if (error$ | async; as errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
+  @if (state$ | async; as state) {
+    @if (state.loading) {
+      <p class="loading">Loading tasks...</p>
+    } @else {
+      @if (state.tasks.length === 0) {
+        <p class="empty">No tasks yet. Add one above.</p>
+      } @else {
+        <div class="task-items">
+          @for (task of state.tasks; track task.id) {
+            <app-task-item
+              [task]="task"
+              [priorities]="priorities"
+              (toggle)="toggleTask($event)"
+              (remove)="deleteTask($event)"
+              (save)="saveTask($event)"
+              (view)="viewTask($event)"
+            />
+          }
+        </div>
+      }
+    }
+  }
+
+  @if (viewedTask$ | async; as viewed) {
+    <div class="detail-panel">
+      <div class="detail-header">
+        <h2>Task #{{ viewed.id }}</h2>
+        <button type="button" (click)="closeView()">Close</button>
+      </div>
+      <dl>
+        <dt>Title</dt>
+        <dd>{{ viewed.title }}</dd>
+        <dt>Description</dt>
+        <dd>{{ viewed.description || '—' }}</dd>
+        <dt>Priority</dt>
+        <dd>{{ viewed.priority }}</dd>
+        <dt>Completed</dt>
+        <dd>{{ viewed.completed ? 'Yes' : 'No' }}</dd>
+        <dt>Created at</dt>
+        <dd>{{ viewed.createdAt | date: 'medium' }}</dd>
+      </dl>
+    </div>
+  }
+  @if (viewError$ | async; as viewErrorMessage) {
+    <p class="error">{{ viewErrorMessage }}</p>
+  }
+</section>
